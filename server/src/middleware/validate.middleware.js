@@ -1,5 +1,6 @@
 const { body, param, validationResult } = require('express-validator');
 const { filterContact } = require('../utils/contentFilter');
+const { canReceiveEmail } = require('../utils/emailCheck');
 
 const handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
@@ -12,13 +13,25 @@ const handleValidationErrors = (req, res, next) => {
   next();
 };
 
-const runContentFilter = (req, res, next) => {
-  const { name, email, subject, message } = req.body;
-  const errors = filterContact({ name, email, subject, message });
-  if (errors.length > 0) {
-    return res.status(422).json({ success: false, errors });
+const runContentFilter = async (req, res, next) => {
+  try {
+    const { name, email, subject, message } = req.body;
+    const errors = filterContact({ name, email, subject, message });
+
+    if (!errors.some((e) => e.field === 'email') && !(await canReceiveEmail(email))) {
+      errors.push({
+        field: 'email',
+        message: 'Please enter a real email address. This domain cannot receive email.',
+      });
+    }
+
+    if (errors.length > 0) {
+      return res.status(422).json({ success: false, errors });
+    }
+    return next();
+  } catch (err) {
+    return next(err);
   }
-  next();
 };
 
 const contactValidators = [
@@ -41,7 +54,7 @@ const contactValidators = [
       return email.toLowerCase();
     })
     .isEmail()
-    .withMessage('Valid email is required'),
+    .withMessage('Please enter a valid email address'),
   body('subject')
     .trim()
     .notEmpty()

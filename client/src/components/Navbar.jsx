@@ -1,10 +1,14 @@
+import { useHiddenPages, useSiteSettings } from "@/hooks/useContent";
+import { optimizeImage } from "@/utils/format";
 import { motion } from "framer-motion";
 import { Code2, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import SearchDialog from "./SearchDialog";
 
-const navLinks = [
+const DEFAULT_BRAND = "Niladri";
+
+const ALL_LINKS = [
   { path: "/", label: "Home" },
   { path: "/about", label: "About" },
   { path: "/education", label: "Education" },
@@ -19,6 +23,11 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const menuRef = useRef(null);
+  const { data: site } = useSiteSettings();
+  const hiddenPages = useHiddenPages();
+  const navLinks = ALL_LINKS.filter((link) => !hiddenPages.includes(link.path));
+  const brandName = site?.navbar?.brandName || DEFAULT_BRAND;
+  const logoUrl = site?.navbar?.logo?.secureUrl;
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -51,8 +60,16 @@ const Navbar = () => {
             {/* Left — Logo */}
             <div className="flex-shrink-0">
               <Link to="/" className="flex items-center space-x-3">
-                <Code2 className="w-8 h-8 text-white" aria-hidden="true" />
-                <span className="text-xl font-bold text-white">Niladri</span>
+                {logoUrl ? (
+                  <img
+                    src={optimizeImage(logoUrl, 96)}
+                    alt=""
+                    className="w-8 h-8 object-contain"
+                  />
+                ) : (
+                  <Code2 className="w-8 h-8 text-white" aria-hidden="true" />
+                )}
+                <span className="text-xl font-bold text-white">{brandName}</span>
               </Link>
             </div>
 

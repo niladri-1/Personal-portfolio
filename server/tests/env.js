@@ -1,0 +1,14 @@
+process.env.NODE_ENV = 'test';
+process.env.FRONTEND_URL = 'https://site.example';
+process.env.CLERK_PUBLISHABLE_KEY = 'pk_test_Y2xlcmsuZXhhbXBsZS5jb20k';
+process.env.CLERK_SECRET_KEY = 'sk_test_abc';
+process.env.ADMIN_CLERK_USER_ID = 'user_admin';
+process.env.CLOUDINARY_CLOUD_NAME = 'democloud';
+process.env.CLOUDINARY_API_KEY = 'key123';
+process.env.CLOUDINARY_API_SECRET = 'secret456';
+process.env.MONGODB_URI = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/portfolio_test';
+process.env.CONTACT_RATE_LIMIT = process.env.CONTACT_RATE_LIMIT || '100000';
+process.env.ADMIN_RATE_LIMIT = process.env.CONTACT_RATE_LIMIT = process.env.CONTACT_RATE_LIMIT || '100000';
+process.env.ADMIN_RATE_LIMIT || '100000';
+process.env.VISITOR_RATE_LIMIT = process.env.VISITOR_RATE_LIMIT || '100000';
+process.env.EMAIL_DNS_CHECK = process.env.EMAIL_DNS_CHECK || 'off';

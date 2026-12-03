@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, Command, ArrowRight } from "lucide-react";
 import { searchData } from "@/config/searchData";
+import { useHiddenPages } from "@/hooks/useContent";
 
 const isMac = () =>
   typeof navigator !== "undefined" &&
@@ -11,7 +12,12 @@ const isMac = () =>
 const SearchDialog = ({ iconOnly = false }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [results, setResults] = useState(searchData);
+  const hiddenPages = useHiddenPages();
+  const visibleData = useMemo(
+    () => searchData.filter((item) => !hiddenPages.includes(item.path)),
+    [hiddenPages],
+  );
+  const [results, setResults] = useState(visibleData);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [mac, setMac] = useState(false);
   const navigate = useNavigate();
@@ -55,7 +61,7 @@ const SearchDialog = ({ iconOnly = false }) => {
 
   useEffect(() => {
     if (searchQuery) {
-      const filtered = searchData.filter((item) => {
+      const filtered = visibleData.filter((item) => {
         const searchLower = searchQuery.toLowerCase();
         return (
           item.title.toLowerCase().includes(searchLower) ||
@@ -68,9 +74,9 @@ const SearchDialog = ({ iconOnly = false }) => {
       setResults(filtered);
       setSelectedIndex(0);
     } else {
-      setResults(searchData);
+      setResults(visibleData);
     }
-  }, [searchQuery]);
+  }, [searchQuery, visibleData]);
 
   if (!isOpen) {
     if (iconOnly) {

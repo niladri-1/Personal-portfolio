@@ -75,21 +75,14 @@ const normalize = (text) =>
     .replace(/[^a-z\s]/g, '')
     .trim();
 
+const BLOCKED_PATTERNS = BLOCKED_WORDS.map((word) => new RegExp(`\\b${word}\\b`, 'i'));
+
 const containsBlockedWord = (text) => {
   const normalized = normalize(text);
-  return BLOCKED_WORDS.some((word) => {
-    const pattern = new RegExp(`\\b${word}\\b`, 'i');
-    return pattern.test(normalized) || normalized.includes(word);
-  });
+  return BLOCKED_PATTERNS.some((pattern) => pattern.test(normalized));
 };
 
 const isValidNameFormat = (name) => /^[a-zA-Z\u0080-\uFFFF\s''-]{2,100}$/.test(name.trim());
-
-const hasExcessiveCaps = (text) => {
-  const letters = text.replace(/[^a-zA-Z]/g, '');
-  if (letters.length < 8) return false;
-  return text.replace(/[^A-Z]/g, '').length / letters.length > 0.7;
-};
 
 const hasRepeatedChars = (text) => /(.)\1{4,}/.test(text);
 
@@ -108,9 +101,6 @@ const hasSpamPattern = (text) =>
 const checkField = (value, fieldName) => {
   if (containsBlockedWord(value)) {
     return `${fieldName} contains inappropriate language`;
-  }
-  if (hasExcessiveCaps(value)) {
-    return `${fieldName} should not be in all caps`;
   }
   if (hasRepeatedChars(value)) {
     return `${fieldName} contains invalid repeated characters`;

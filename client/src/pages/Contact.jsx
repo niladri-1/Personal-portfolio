@@ -1,11 +1,11 @@
-import { CONTACT_INFO, OFFICE_HOURS } from "@/config/contact";
+import { useContactInfo } from "@/hooks/useContent";
+import { formatTimezone } from "@/utils/format";
+import { buildSocialLinks } from "@/utils/social";
 import { validateContactForm } from "@/utils/helpers";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Clock,
   Edit2,
-  Github,
-  Linkedin,
   Mail,
   MapPin,
   MessageCircle,
@@ -22,6 +22,7 @@ const INITIAL_FORM = { name: "", email: "", subject: "", message: "" };
 const PENDING_DURATION = 30;
 
 const Contact = () => {
+  const { info: CONTACT_INFO, hours: OFFICE_HOURS } = useContactInfo();
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -160,27 +161,28 @@ const Contact = () => {
     {
       icon: <Clock className="w-5 h-5" />,
       label: "Time Zone",
-      value: CONTACT_INFO.timezone,
+      value: formatTimezone(CONTACT_INFO.timezone),
     },
   ];
 
-  const socialLinks = [
-    {
-      icon: <Github className="w-5 h-5" />,
-      label: "GitHub",
-      link: CONTACT_INFO.github,
-    },
-    {
-      icon: <Linkedin className="w-5 h-5" />,
-      label: "LinkedIn",
-      link: CONTACT_INFO.linkedin,
-    },
-    {
-      icon: <MessageCircle className="w-5 h-5" />,
-      label: "WhatsApp",
-      link: `https://wa.me/${CONTACT_INFO.whatsapp}`,
-    },
-  ];
+  const linkedSocials = buildSocialLinks(CONTACT_INFO).map(({ key, Icon, label, href }) => ({
+    key,
+    icon: <Icon className="w-5 h-5" />,
+    label,
+    link: href,
+  }));
+  const whatsapp = CONTACT_INFO.whatsapp
+    ? {
+        key: "whatsapp",
+        icon: <MessageCircle className="w-5 h-5" />,
+        label: "WhatsApp",
+        link: `https://wa.me/${CONTACT_INFO.whatsapp}`,
+      }
+    : null;
+  const afterLinkedIn = linkedSocials.findIndex((s) => s.key === "linkedin") + 1;
+  const socialLinks = whatsapp
+    ? [...linkedSocials.slice(0, afterLinkedIn), whatsapp, ...linkedSocials.slice(afterLinkedIn)]
+    : linkedSocials;
 
   const progressPct = (countdown / PENDING_DURATION) * 100;
 
@@ -271,7 +273,7 @@ const Contact = () => {
               <div className="flex flex-wrap gap-3 sm:gap-4">
                 {socialLinks.map((social, index) => (
                   <motion.a
-                    key={social.label}
+                    key={social.key}
                     href={social.link}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -335,6 +337,8 @@ const Contact = () => {
                   <input
                     type="text"
                     id="name"
+                    placeholder="Your full name"
+                    autoComplete="name"
                     className={`w-full px-4 py-2.5 rounded-lg bg-white/5 border ${errors.name ? "border-red-500" : "border-white/10"} focus:border-white/20 focus:ring-1 focus:ring-white/20 outline-none transition-colors text-sm sm:text-base`}
                     value={formData.name}
                     onChange={handleChange("name")}
@@ -353,6 +357,8 @@ const Contact = () => {
                   <input
                     type="email"
                     id="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
                     className={`w-full px-4 py-2.5 rounded-lg bg-white/5 border ${errors.email ? "border-red-500" : "border-white/10"} focus:border-white/20 focus:ring-1 focus:ring-white/20 outline-none transition-colors text-sm sm:text-base`}
                     value={formData.email}
                     onChange={handleChange("email")}
@@ -373,6 +379,7 @@ const Contact = () => {
                 <input
                   type="text"
                   id="subject"
+                  placeholder="What is your message about?"
                   className={`w-full px-4 py-2.5 rounded-lg bg-white/5 border ${errors.subject ? "border-red-500" : "border-white/10"} focus:border-white/20 focus:ring-1 focus:ring-white/20 outline-none transition-colors text-sm sm:text-base`}
                   value={formData.subject}
                   onChange={handleChange("subject")}
@@ -391,6 +398,7 @@ const Contact = () => {
                 </label>
                 <textarea
                   id="message"
+                  placeholder="Write your message here (at least 10 characters)..."
                   rows={5}
                   className={`w-full px-4 py-2.5 rounded-lg bg-white/5 border ${errors.message ? "border-red-500" : "border-white/10"} focus:border-white/20 focus:ring-1 focus:ring-white/20 outline-none transition-colors resize-none text-sm sm:text-base`}
                   value={formData.message}

@@ -14,45 +14,18 @@ const formatIST = (date = new Date()) =>
 
 const visitorSchema = new mongoose.Schema(
   {
-    ipAddress: {
-      type: String,
-      required: true,
-      unique: true,
-      index: true,
-    },
-
-    browser: {
-      name: String,
-      version: String,
-    },
-
-    os: {
-      name: String,
-      version: String,
-    },
-
+    ipAddress: { type: String, required: true, unique: true, index: true },
+    browser: { name: String, version: String },
+    os: { name: String, version: String },
     device: String,
-
     pagesVisited: [String],
-
-    visitCount: {
-      type: Number,
-      default: 1,
-    },
-
-    firstVisitAt: {
-      type: String,
-      default: () => formatIST(),
-    },
-
-    lastSeenAt: {
-      type: String,
-      default: () => formatIST(),
-    },
+    visitCount: { type: Number, default: 1 },
+    firstVisitAt: { type: String, default: () => formatIST() },
+    lastSeenAt: { type: String, default: () => formatIST() },
+    firstVisitDate: { type: Date, default: Date.now, index: true },
+    lastSeenDate: { type: Date, default: Date.now, index: true },
   },
-  {
-    versionKey: false,
-  },
+  { versionKey: false },
 );
 
 module.exports = mongoose.model('Visitor', visitorSchema);

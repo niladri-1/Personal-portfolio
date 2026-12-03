@@ -1,7 +1,8 @@
+import { useSiteSettings } from "@/hooks/useContent";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-const BASE_URL = "https://niladri1.vercel.app";
+const FALLBACK_BASE_URL = import.meta.env.VITE_SITE_URL || "https://niladri1.vercel.app";
 
 const PAGE_META = {
   "/": {
@@ -52,26 +53,41 @@ const FALLBACK_META = {
     "Portfolio of Niladri Chatterjee — Full Stack Developer specializing in MERN stack.",
 };
 
+const DEFAULT_ROBOTS =
+  "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+const setAttr = (selector, attr, value) => {
+  if (value === undefined || value === null || value === "") return;
+  document.querySelector(selector)?.setAttribute(attr, value);
+};
+
 export const useSEO = () => {
   const location = useLocation();
+  const { data: seo } = useSiteSettings();
 
   useEffect(() => {
-    const meta = PAGE_META[location.pathname] ?? FALLBACK_META;
-    const url = `${BASE_URL}${location.pathname}`;
+    const base = (seo?.baseUrl || FALLBACK_BASE_URL).replace(/\/$/, "");
+    const dbPage = seo?.pages?.find((p) => p.path === location.pathname);
+    const fallback = PAGE_META[location.pathname] ?? FALLBACK_META;
 
-    document.title = meta.title;
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute("content", meta.description);
-    document
-      .querySelector('meta[property="og:title"]')
-      ?.setAttribute("content", meta.title);
-    document
-      .querySelector('meta[property="og:description"]')
-      ?.setAttribute("content", meta.description);
-    document
-      .querySelector('meta[property="og:url"]')
-      ?.setAttribute("content", url);
-    document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
-  }, [location.pathname]);
+    const title = dbPage?.title || fallback.title;
+    const description = dbPage?.description || fallback.description;
+    const ogTitle = dbPage?.ogTitle || title;
+    const ogDescription = dbPage?.ogDescription || description;
+    const url = dbPage?.canonicalUrl || `${base}${location.pathname}`;
+    const image = dbPage?.ogImage?.secureUrl || seo?.defaultOgImage?.secureUrl;
+
+    document.title = title;
+    setAttr('meta[name="description"]', "content", description);
+    setAttr('meta[property="og:title"]', "content", ogTitle);
+    setAttr('meta[property="og:description"]', "content", ogDescription);
+    setAttr('meta[property="og:url"]', "content", url);
+    setAttr('meta[property="og:image"]', "content", image);
+    setAttr('meta[name="twitter:title"]', "content", ogTitle);
+    setAttr('meta[name="twitter:description"]', "content", ogDescription);
+    setAttr('meta[name="twitter:url"]', "content", url);
+    setAttr('meta[name="twitter:image"]', "content", image);
+    setAttr('meta[name="robots"]', "content", dbPage?.noindex ? "noindex, nofollow" : DEFAULT_ROBOTS);
+    setAttr('link[rel="canonical"]', "href", url);
+  }, [location.pathname, seo]);
 };

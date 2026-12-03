@@ -17,17 +17,17 @@ const trackVisitor = async (req, res, next) => {
   try {
     const { path, newSession } = req.body;
 
-    if (!path) {
+    if (typeof path !== 'string' || !path || path.length > 200) {
       return res.status(400).json({ success: false, message: 'path required' });
     }
 
-    const ipAddress = req.ip; // normalized by Express via trust proxy
+    const ipAddress = req.ip;
     const parser = new UAParser(req.headers['user-agent']);
     const browser = parser.getBrowser();
     const os = parser.getOS();
     const device = parser.getDevice();
 
-    const existing = await Visitor.findOne({ ipAddress });
+    const existing = await Visitor.findOne({ ipAddress }).select('_id').lean();
 
     if (!existing) {
       await Visitor.create({
@@ -43,10 +43,11 @@ const trackVisitor = async (req, res, next) => {
 
     const update = {
       lastSeenAt: formatIST(),
+      lastSeenDate: new Date(),
       $push: { pagesVisited: { $each: [path], $slice: -100 } },
     };
 
-    if (newSession) {
+    if (newSession === true) {
       update.$inc = { visitCount: 1 };
     }
 
@@ -59,21 +60,14 @@ const trackVisitor = async (req, res, next) => {
 
 const heartbeat = async (req, res, next) => {
   try {
-    const ipAddress = req.ip;
-    await Visitor.findOneAndUpdate({ ipAddress }, { lastSeenAt: formatIST() });
+    await Visitor.findOneAndUpdate(
+      { ipAddress: req.ip },
+      { lastSeenAt: formatIST(), lastSeenDate: new Date() },
+    );
     return res.json({ success: true });
   } catch (error) {
     next(error);
   }
 };
 
-const getVisitors = async (req, res, next) => {
-  try {
-    const visitors = await Visitor.find().sort({ firstVisitAt: -1 }).lean();
-    return res.json({ success: true, total: visitors.length, data: visitors });
-  } catch (error) {
-    next(error);
-  }
-};
-
-module.exports = { trackVisitor, heartbeat, getVisitors };
+module.exports = { trackVisitor, heartbeat };

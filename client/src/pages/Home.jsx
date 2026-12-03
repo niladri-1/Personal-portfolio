@@ -1,6 +1,8 @@
-import cvPdf from "@/assets/files/cv_pdf/Niladri_Chatterjee(CV).pdf";
+import DataState from "@/components/DataState";
 import { VercelLogo } from "@/components/TechLogos";
-import { CONTACT_INFO } from "@/config/contact";
+import { useContactInfo } from "@/hooks/useContent";
+import { fileUrl } from "@/utils/format";
+import { githubUsername } from "@/utils/social";
 import { fetcher, formatRepoCount, isTouchDevice } from "@/utils/helpers";
 import { motion } from "framer-motion";
 import {
@@ -16,12 +18,13 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import useSWR from "swr";
 
-const GITHUB_API = `https://api.github.com/users/${import.meta.env.VITE_GITHUB_USERNAME || "niladri-1"}`;
-
 const Home = () => {
   const [copied, setCopied] = useState(false);
+  const { profile, info: CONTACT_INFO, isLoading, error, retry } = useContactInfo();
+  const resumeUrl = fileUrl(profile?.resume);
 
-  const { data: githubData } = useSWR(GITHUB_API, fetcher, {
+  const githubUser = githubUsername(CONTACT_INFO.github);
+  const { data: githubData } = useSWR(githubUser ? `https://api.github.com/users/${githubUser}` : null, fetcher, {
     revalidateOnFocus: false,
     dedupingInterval: 300000,
     shouldRetryOnError: true,
@@ -48,35 +51,38 @@ const Home = () => {
     }
   };
 
+  if (isLoading || error) {
+    return <DataState isLoading={isLoading} error={error} onRetry={retry} />;
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center px-4 mt-7 sm:mt-0 md:mt-3 lg:mt-5">
       <div className="text-center relative z-10 max-w-4xl mx-auto">
         <motion.h1
-          className="text-4xl sm:text-6xl md:text-8xl font-bold mb-4 sm:mb-6 relative tracking-tighter"
+          className="text-4xl sm:text-5xl md:text-7xl font-bold mb-4 sm:mb-6 relative tracking-tighter break-words"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          Niladri Chatterjee
+          {profile?.name}
         </motion.h1>
 
         <motion.h2
-          className="text-2xl sm:text-4xl md:text-6xl font-bold mb-4 sm:mb-6 relative tracking-tighter"
+          className="text-2xl sm:text-3xl md:text-5xl font-bold mb-4 sm:mb-6 relative tracking-tighter break-words"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          I design & code for web
+          {profile?.heroHeadline}
         </motion.h2>
 
         <motion.p
-          className="text-lg sm:text-xl md:text-2xl text-gray-400 mb-4 sm:mb-5 max-w-2xl mx-auto px-2 sm:px-4"
+          className="text-base sm:text-lg md:text-xl text-gray-400 mb-4 sm:mb-5 max-w-2xl mx-auto px-2 sm:px-4"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
-          Software Developer specializing in Full Stack Development with
-          expertise in React.js, Node.js and modern Web Technologies.
+          {profile?.shortIntro}
         </motion.p>
 
         <motion.div
@@ -86,15 +92,17 @@ const Home = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
         >
           <div className="flex justify-center space-x-3 sm:space-x-4">
-            <a
-              href={cvPdf}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-4 sm:px-6 py-2.5 sm:py-3 bg-white text-black rounded-full text-sm sm:text-base font-medium hover:bg-gray-100 transition-colors flex items-center gap-2"
-            >
-              <FileDown className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
-              Download CV
-            </a>
+            {resumeUrl && (
+              <a
+                href={resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 sm:px-6 py-2.5 sm:py-3 bg-white text-black rounded-full text-sm sm:text-base font-medium hover:bg-gray-100 transition-colors flex items-center gap-2"
+              >
+                <FileDown className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
+                Download CV
+              </a>
+            )}
             <Link
               to="/about"
               className="px-4 sm:px-6 py-2.5 sm:py-3 bg-white/10 text-white rounded-full text-sm sm:text-base font-medium hover:bg-white/20 transition-colors flex items-center gap-2"

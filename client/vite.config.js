@@ -12,6 +12,13 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: "./src/test/setup.js",
+    css: false,
+    restoreMocks: true,
+  },
   server: {
     proxy: {
       "/api": {
@@ -29,6 +36,7 @@ export default defineConfig({
           ui: ["lucide-react"],
           data: ["swr"],
           webgl: ["ogl"],
+          auth: ["@clerk/react"],
         },
       },
     },

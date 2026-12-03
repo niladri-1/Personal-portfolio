@@ -5,10 +5,12 @@ import {
   Loading,
   Navbar,
 } from "@/components/index";
+import { useHiddenPages } from "@/hooks/useContent";
+import { useFavicon } from "@/hooks/useFavicon";
 import { useSEO } from "@/hooks/useSEO";
 import { useVisitorTracking } from "@/hooks/useVisitorTracking";
 import { Suspense, lazy } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 const Home = lazy(() => import("./pages/Home"));
 const About = lazy(() => import("./pages/About"));
@@ -18,12 +20,15 @@ const Skills = lazy(() => import("./pages/Skills"));
 const Projects = lazy(() => import("./pages/Projects"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const Contact = lazy(() => import("./pages/Contact"));
-const Analytics = lazy(() => import("./pages/Analytics"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
-function AppLayout() {
+function PublicLayout() {
   useSEO();
+  useFavicon();
   useVisitorTracking();
+  const hiddenPages = useHiddenPages();
+  const page = (path, element) => (hiddenPages.includes(path) ? <NotFound /> : element);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -36,14 +41,17 @@ function AppLayout() {
           <Suspense fallback={<Loading />}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/education" element={<Education />} />
-              <Route path="/experience" element={<Experience />} />
-              <Route path="/skills" element={<Skills />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/certificates" element={<Certificates />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/about" element={page("/about", <About />)} />
+              <Route path="/education" element={page("/education", <Education />)} />
+              <Route path="/experience" element={page("/experience", <Experience />)} />
+              <Route path="/skills" element={page("/skills", <Skills />)} />
+              <Route path="/projects" element={page("/projects", <Projects />)} />
+              <Route path="/certificates" element={page("/certificates", <Certificates />)} />
+              <Route path="/contact" element={page("/contact", <Contact />)} />
+              <Route
+                path="/analytics"
+                element={<Navigate to="/admin/analytics" replace />}
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
@@ -57,7 +65,19 @@ function AppLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <AppLayout />
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <ErrorBoundary>
+              <Suspense fallback={<Loading />}>
+                <AdminApp />
+              </Suspense>
+            </ErrorBoundary>
+          }
+        />
+        <Route path="*" element={<PublicLayout />} />
+      </Routes>
     </BrowserRouter>
   );
 }
