@@ -1,10 +1,5 @@
-import {
-  Background3D,
-  ErrorBoundary,
-  Footer,
-  Loading,
-  Navbar,
-} from "@/components/index";
+import { ErrorBoundary, Loading } from "@/components/index";
+import PublicChrome from "@/components/PublicChrome";
 import { useHiddenPages } from "@/hooks/useContent";
 import { useFavicon } from "@/hooks/useFavicon";
 import { useSEO } from "@/hooks/useSEO";
@@ -31,34 +26,24 @@ function PublicLayout() {
   const page = (path, element) => (hiddenPages.includes(path) ? <NotFound /> : element);
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <ErrorBoundary fallback={null}>
-        <Background3D />
+    <PublicChrome>
+      <ErrorBoundary>
+        <Suspense fallback={<Loading />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={page("/about", <About />)} />
+            <Route path="/education" element={page("/education", <Education />)} />
+            <Route path="/experience" element={page("/experience", <Experience />)} />
+            <Route path="/skills" element={page("/skills", <Skills />)} />
+            <Route path="/projects" element={page("/projects", <Projects />)} />
+            <Route path="/certificates" element={page("/certificates", <Certificates />)} />
+            <Route path="/contact" element={page("/contact", <Contact />)} />
+            <Route path="/analytics" element={<Navigate to="/admin/analytics" replace />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </ErrorBoundary>
-      <Navbar />
-      <main className="flex-grow">
-        <ErrorBoundary>
-          <Suspense fallback={<Loading />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={page("/about", <About />)} />
-              <Route path="/education" element={page("/education", <Education />)} />
-              <Route path="/experience" element={page("/experience", <Experience />)} />
-              <Route path="/skills" element={page("/skills", <Skills />)} />
-              <Route path="/projects" element={page("/projects", <Projects />)} />
-              <Route path="/certificates" element={page("/certificates", <Certificates />)} />
-              <Route path="/contact" element={page("/contact", <Contact />)} />
-              <Route
-                path="/analytics"
-                element={<Navigate to="/admin/analytics" replace />}
-              />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </ErrorBoundary>
-      </main>
-      <Footer />
-    </div>
+    </PublicChrome>
   );
 }
 

@@ -24,6 +24,8 @@ vi.mock("@clerk/react", () => ({
   SignIn: () => <div data-testid="sign-in" />,
 }));
 
+vi.mock("@/components/PublicChrome", () => ({ default: ({ children }) => <div data-testid="public-chrome">{children}</div> }));
+vi.mock("@/hooks/useFavicon", () => ({ useFavicon: () => {} }));
 vi.mock("@/admin/lib/adminApi", () => ({
   useAdminApi: vi.fn(),
   useAdminData: vi.fn(),
